@@ -14,20 +14,34 @@ services:
     restart: unless-stopped
 
   db:
-    image: mariadb:11
+    image: mysql:8.0
     environment:
-      - MARIADB_DATABASE=mpi_berpikir_komputasional
-      - MARIADB_USER=mpi
-      - MARIADB_PASSWORD=${SERVICE_PASSWORD_MPIDB}
-      - MARIADB_ROOT_PASSWORD=${SERVICE_PASSWORD_MPIROOT}
+      - MYSQL_DATABASE=mpi_berpikir_komputasional
+      - MYSQL_USER=mpi
+      - MYSQL_PASSWORD=${SERVICE_PASSWORD_MPIDB}
+      - MYSQL_ROOT_PASSWORD=${SERVICE_PASSWORD_MPIROOT}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     volumes:
       - mpi-db-data:/var/lib/mysql
       - ./database.sql:/docker-entrypoint-initdb.d/01-database.sql:ro
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    environment:
+      - SERVICE_FQDN_PHPMYADMIN_80
+      - PMA_HOST=db
+      - PMA_PORT=3306
+      - UPLOAD_LIMIT=64M
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
