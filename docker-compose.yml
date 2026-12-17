@@ -14,7 +14,7 @@ services:
     restart: unless-stopped
 
   db:
-    image: mysql:8.0
+    image: mysql:8.4
     environment:
       - MYSQL_DATABASE=mpi_berpikir_komputasional
       - MYSQL_USER=mpi
